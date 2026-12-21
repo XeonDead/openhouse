@@ -4,7 +4,8 @@
 // isn't openhouse's (a SteamVR update's newer one replaces an older backup), puts ours in its
 // place, and registers openhouse-overlay (which also runs the update check) as an app SteamVR starts with each
 // session (Steam's appconfig.json + vrappconfig). Uninstall puts SteamVR's driver back, unless a
-// SteamVR update already did. Your room and settings are kept either way.
+// SteamVR update already did. Your room and settings are kept either way, including the shared
+// Vive Pro 2 defaults added to lighthouse's settings schema.
 #pragma once
 #include <functional>
 #include <string>

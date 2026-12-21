@@ -1,4 +1,5 @@
 #include "driver_install.hpp"
+#include "settings_schema.hpp"
 #include "shortcuts.hpp"
 #include "lh/udev_rules.h"
 #include "lh/version.hpp"
@@ -165,6 +166,18 @@ void RemoveOldSettingsPage(const Paths& p) {
   else if (end > 0 && text[end - 1] == '\r') --end;  // keep the next line's break as it was
   text.erase(at, end - at);
   WriteFileAtomic(p.defaults, text);
+}
+
+// The viveVR replacement reads vivepro2.* through SteamVR. Its defaults belong to the
+// lighthouse schema too: openhouse replaces that driver, and SteamVR otherwise never
+// creates the section. Keep it on uninstall so stock lighthouse provides the same defaults.
+bool EnsureVivePro2Defaults(const Paths& p) {
+  std::string text;
+  if (!ReadFile(p.defaults, &text)) throw std::runtime_error("Couldn't read " + Utf8(p.defaults));
+  ordered_json settings = ordered_json::parse(text, nullptr, false);
+  if (!AddVivePro2Defaults(settings)) return false;
+  if (!WriteFileAtomic(p.defaults, settings.dump(3) + "\n")) throw std::runtime_error("Couldn't write " + Utf8(p.defaults));
+  return true;
 }
 
 #ifndef _WIN32
@@ -505,6 +518,9 @@ void InstallDriver(const fs::path& steamvr, const InstallOptions& options, const
   }
 #endif
   RemoveOldSettingsPage(p);
+  Try(log, "Vive Pro 2 settings not added", [&] {
+    if (EnsureVivePro2Defaults(p)) log("Added Vive Pro 2 defaults to lighthouse's settings schema");
+  });
   RemoveOldUpdateCheck(p, log);
   // The overlay; with --driver it also warns when a SteamVR update replaced openhouse, and offers
   // new releases (driver_check.hpp).
