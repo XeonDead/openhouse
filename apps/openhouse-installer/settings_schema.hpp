@@ -22,6 +22,26 @@ inline bool AddVivePro2Defaults(nlohmann::ordered_json& settings) {
     section["noiseCancel"] = false;
     changed = true;
   }
+  if (!section.contains("volume")) {
+    section["volume"] = 80;
+    changed = true;
+  }
+  if (!section.contains("micMuted")) {
+    section["micMuted"] = false;
+    changed = true;
+  }
+  if (!section.contains("volumeLimit")) {
+    section["volumeLimit"] = true;
+    changed = true;
+  }
+  if (!section.contains("volumeLimitPercent")) {
+    section["volumeLimitPercent"] = 80;
+    changed = true;
+  }
+  if (!section.contains("soundBoost")) {
+    section["soundBoost"] = false;
+    changed = true;
+  }
   if (!section.contains("useStockDisplay")) {
     section["useStockDisplay"] = false;
     changed = true;
