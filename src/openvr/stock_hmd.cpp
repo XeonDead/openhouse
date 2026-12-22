@@ -3,6 +3,7 @@
 #include "device_abi.hpp"
 #include "pairing_mailbox.hpp"
 #include "platform/platform.hpp"
+#include "lh/version.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -467,6 +468,11 @@ class StockHmd::DeviceProxy : public ITrackedDeviceServerDriver {
   EVRInitError Activate(uint32_t id) override {
     const EVRInitError r = inner_->Activate(id);
     if (r == VRInitError_None) {
+      // Wrappers such as VivePro2-Driver need to know whether GetComponent is crossing
+      // openhouse's stock-HMD proxy. Set it before Activate returns to the host/wrapper.
+      const auto version = std::string("openhouse ") + lh::kVersion;
+      const auto container = VRProperties()->TrackedDeviceToPropertyContainer(id);
+      VRProperties()->SetStringProperty(container, Prop_DriverVersion_String, version.c_str());
       alive_ = true;
       published_.SetActive(true);  // nothing from an earlier activation
       std::lock_guard lock(owner_->mutex_);

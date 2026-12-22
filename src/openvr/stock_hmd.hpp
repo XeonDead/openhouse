@@ -8,7 +8,8 @@
 //  * TrackedDeviceAdded: only head-mounted displays reach the real host; everything else
 //    the stock driver finds is ours already and is swallowed (reported as added).
 //  * TrackedDevicePoseUpdated for its headset: dropped once ours publishes the pose (our
-//    tracking, our room frame); every other call passes through.
+//    tracking, our room frame); every other call passes through. DriverVersion is marked
+//    as openhouse so display wrappers can identify this proxy; other properties pass.
 //  * PollNextEvent: the host's events reach both drivers (ours polls the host and hands
 //    the stock driver a copy), so neither steals the other's.
 // Its IVRProperties is a proxy too: the stock driver's writes of the headset's universe
